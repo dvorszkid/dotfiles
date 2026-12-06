@@ -193,6 +193,13 @@ for i = 1, 10 do
 	hl.workspace_rule({ workspace = tostring(i + 10), monitor = monitor_right, persistent = true, default = (i == 1) })
 end
 
+-- F12 opens this workspace. Hyprland starts the dropdown kitty when the workspace opens empty.
+-- tmuxs needs its full path: Hyprland's PATH does not contain ~/.local/bin.
+hl.workspace_rule({
+	workspace = "special:dropdown",
+	on_created_empty = 'kitty --class=kitty-dropdown --config="$HOME/.config/kitty/kitty-dropdown.conf" zsh -c "$HOME/.local/bin/tmuxs dropdown"',
+})
+
 --###################
 --## KEY BINDINGS ###
 --###################
@@ -386,6 +393,9 @@ hl.config({
 		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
 		key_press_enables_dpms = true, -- wake the screens on any key press while DPMS is off
 		mouse_move_enables_dpms = true, -- wake the screens on mouse movement while DPMS is off
+		-- Let a restarted hyprlock take over the lock after a crash, e.g. from a TTY:
+		-- hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")'
+		allow_session_lock_restore = true,
 	},
 	--############
 	--## INPUT ###
@@ -422,16 +432,15 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("hypridle")
 	hl.exec_cmd("hyprpaper")
 	hl.exec_cmd("hyprsunset")
-	hl.exec_cmd("hyprpm reload -n")
+	-- No hyprpm plugins are installed.
+	-- hl.exec_cmd("hyprpm reload -n")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
-	hl.exec_cmd("waybar")
+	-- Restart waybar after a crash, e.g. when the monitors switch to the laptop.
+	hl.exec_cmd("sh -c 'until waybar; do sleep 1; done'")
 	hl.exec_cmd("dunst")
 	hl.exec_cmd("swayosd-server")
 	hl.exec_cmd("udiskie")
 	hl.exec_cmd("flameshot")
-	hl.exec_cmd(
-		'kitty --class=kitty-dropdown --config="$HOME/.config/kitty/kitty-dropdown.conf" zsh -c "tmuxs dropdown"'
-	)
 	hl.exec_cmd("tresorit --hidden")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
