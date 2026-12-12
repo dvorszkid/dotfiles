@@ -1,0 +1,6 @@
+#!/bin/sh
+
+# Opens btop in a floating kitty window, or closes it if it is open. The CPU and memory modules of
+# waybar run this on click. The window rule cpu-monitor in hyprland.lua places the window. The ^
+# stops pkill from matching the shell that runs a command line with this kitty command in it.
+pkill -f '^kitty --class=cpu-monitor' || exec kitty --class=cpu-monitor btop

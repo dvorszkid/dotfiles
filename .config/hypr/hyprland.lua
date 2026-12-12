@@ -43,6 +43,14 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("HYPRCURSOR_THEME", "Adwaita")
 
+-- Hyprland starts without the login shell's PATH. The check stops a config reload from adding the
+-- directory again.
+local local_bin = os.getenv("HOME") .. "/.local/bin"
+local path = os.getenv("PATH") or ""
+if not (":" .. path .. ":"):find(":" .. local_bin .. ":", 1, true) then
+	hl.env("PATH", local_bin .. ":" .. path)
+end
+
 --##################
 --## PERMISSIONS ###
 --##################
@@ -194,10 +202,9 @@ for i = 1, 10 do
 end
 
 -- F12 opens this workspace. Hyprland starts the dropdown kitty when the workspace opens empty.
--- tmuxs needs its full path: Hyprland's PATH does not contain ~/.local/bin.
 hl.workspace_rule({
 	workspace = "special:dropdown",
-	on_created_empty = 'kitty --class=kitty-dropdown --config="$HOME/.config/kitty/kitty-dropdown.conf" zsh -c "$HOME/.local/bin/tmuxs dropdown"',
+	on_created_empty = 'kitty --class=kitty-dropdown --config="$HOME/.config/kitty/kitty-dropdown.conf" zsh -c "tmuxs dropdown"',
 })
 
 --###################
@@ -333,9 +340,21 @@ hl.window_rule({
 		class = "kitty-dropdown",
 	},
 	workspace = "special:dropdown silent",
-	move = { "3", "30" },
+	move = { "3", "35" },
 	size = { "monitor_w - 6", "monitor_h * 0.6" },
 	float = true,
+})
+
+-- A click on the CPU or memory module of waybar opens this btop window under the right end of
+-- the bar.
+hl.window_rule({
+	name = "cpu-monitor",
+	match = {
+		class = "cpu-monitor",
+	},
+	float = true,
+	size = { "1000", "700" },
+	move = { "monitor_w - 1003", "35" },
 })
 
 hl.config({
@@ -345,8 +364,9 @@ hl.config({
 		border_size = 1,
 		-- https://wiki.hypr.land/Configuring/Variables/#variable-types for info about colors
 		col = {
-			active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
-			inactive_border = "rgba(595959aa)",
+			-- The border colors of the AwesomeWM theme in ~/.config/awesome/theme.lua.
+			active_border = "rgb(0099cc)",
+			inactive_border = "rgb(252525)",
 		},
 		-- Set to true enable resizing windows by clicking and dragging on borders and gaps
 		resize_on_border = false,

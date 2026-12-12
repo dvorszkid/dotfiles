@@ -1,5 +1,14 @@
 /* --- Global-Settings ---*/
 
+/* The colors of the AwesomeWM theme in ~/.config/awesome/theme.lua. */
+@define-color background #242424;
+@define-color background_focus #303030;
+@define-color foreground #BBBBBB;
+@define-color accent #0099CC;
+@define-color volume #80CCE6;
+@define-color volume_muted #FF9F9F;
+@define-color volume_trough #383838;
+
 * {
   font-family: 'Roboto Mono For Powerline';
   font-size: 12px;
@@ -12,7 +21,8 @@
   min-height: 0px;
   border-radius: 4px;
   border: 0px groove alpha(@foreground, 0.5);
-  background-color: alpha(@background, 0.9);
+  background-color: @background;
+  border-bottom: 1px solid @accent;
   transition-property: background-color;
   transition-duration: .5s;
 }
@@ -38,7 +48,13 @@ tooltip {
 
  /* --- Sub-Groups ---*/
 
-#left1 {
+#left1,
+#right1,
+#right2,
+#right3,
+#right4,
+#right5,
+#right6 {
   border-radius: 4px;
   opacity: 0.95;
   color: @foreground;
@@ -78,14 +94,11 @@ tooltip {
  }
 
 
+ /* The groups #right1 to #right6 have the frames, see Sub-Groups. */
  .modules-right {
   color: @foreground;
-  border-radius: 4px;
-  opacity: 0.95;
-  background: linear-gradient(180deg, @background 85%, @foreground);
-  border: 0.5px groove alpha(@foreground, 0.9);
   padding: 0px;
-  margin: 3px 4px;
+  margin: 0px;
 }
 
 
@@ -111,9 +124,9 @@ tooltip {
 }
 
 #workspaces button.active {
-  color: @foreground;
-  background-color: alpha(#cccccc, 0.2);
-  border: 0.5px solid @foreground;
+  color: #FFFFFF;
+  background-color: @accent;
+  border: 0.5px solid @accent;
   border-radius: 2px;
   opacity: 1.0;
   transition: all 0.3s ease-in-out;
@@ -129,8 +142,8 @@ tooltip {
 }
 
 #workspaces button.empty.active {
-  background-color: alpha(#cccccc, 0.2);
-  color: @background;
+  background-color: @accent;
+  color: #FFFFFF;
   opacity: 1;
   border-radius: 2px;
 }
@@ -138,64 +151,80 @@ tooltip {
 #workspaces button:hover {
   color: @foreground;
   border-radius: 2px;
-  opacity: 0.9;
-  background: linear-gradient(180deg, @background 75%, @foreground);
+  background: @background_focus;
 }
 
 
 /* --- General Modules --- */
 
 #tray,
-#group-tray-expander,
 #mpris,
-#cpu,
+#custom-cpu,
 #clock,
-#battery,
 #network,
 #memory,
-#backlight,
-#bluetooth,
 #pulseaudio,
 #window,
-#power-profiles-daemon,
 #idle_inhibitor {
   min-width: 14px;
   margin: 3px 1px 3px 1px;
   padding-left: 4px;
   padding-right: 4px;
 }
-#cpu
+#custom-cpu,
 #memory {
   min-width: 50px;
 }
+#clock {
+  font-size: 13px;
+}
 
-/* --- Hover right module  --- */
+/* The slider has no size without a min-width on its trough. */
+#pulseaudio-slider {
+  margin: 3px 4px 3px 0px;
+  padding: 0px;
+  min-height: 0px;
+}
+#pulseaudio-slider slider {
+  min-height: 0px;
+  min-width: 0px;
+  opacity: 0;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+#pulseaudio-slider trough {
+  margin: 0px;
+  padding: 0px;
+  min-height: 6px;
+  min-width: 100px;
+  border-radius: 3px;
+  background: @volume_trough;
+}
+#pulseaudio-slider highlight {
+  min-height: 6px;
+  border-radius: 3px;
+  background-image: none;
+  background-color: @volume;
+}
+#pulseaudio-slider.muted highlight {
+  background-color: @volume_muted;
+}
+
+/* Only the modules with a click action get a hover background. Waybar sets the hover state of a
+   custom module on the box around the label that has the #custom-<name> id. */
 #clock:hover,
 #tray:hover,
-#custom-expand-icon:hover,
-#cpu:hover,
+:hover > #custom-cpu,
 #memory:hover,
-#window:hover,
-#temperature:hover,
-#battery:hover,
-#bluetooth:hover,
-#power-profiles-daemon:hover,
-#backlight:hover,
 #idle_inhibitor:hover,
-#network:hover,
 #pulseaudio:hover {
   color: @foreground;
   border-radius: 2px;
-  opacity: 0.9;
-  background: linear-gradient(180deg, @background 75%, @foreground);
+  background: @background_focus;
 }
 
 /* Specific Module */
-
-#group-tray-expander {
-  background-color: alpha(@background, 0.9);
-  color: @foreground;
-}
 
 #tray {
     background-color: @background;
@@ -207,7 +236,7 @@ tooltip {
 
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
-    background-color: @transparent;
+    background-color: transparent;
 }
 
 .hidden {
@@ -228,69 +257,15 @@ tooltip label {
     font-weight: normal;
 }
 
+/* No infinite animation here: it makes GTK redraw the bar all the time, about 20% of a core. */
 #mpris {
-color: @foreground;
-animation: repeat;
-	animation-name: blink;
-	animation-duration: 3s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-}
-
-
-/* Specific animation Module */
-
-@keyframes blink-recording {
-    to {
-        color: @background;
-    }
-}
-
-@keyframes blink {
-    to {
-        color: #4a4a4a;
-        
-    }
-}
-
-@keyframes blink-inhibitor {
-    to {
-        color: @background;
-    }
+  color: @foreground;
 }
 
 #idle_inhibitor {
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
   color: @foreground;
- }
+}
 
 #idle_inhibitor.activated {
   color: #178b76;
-  animation-name: blink-inhibitor;
-  animation-duration: 1s;
-}
-
-#battery.warning {
-  color: #c95d0f;
-  background-color: alpha(@background, 0.9);
-}
-
-@keyframes blink2 {
-  to {
-    background-color: transparent;
-    color: #f53c3c;
-  }
-}
-
-#battery.critical:not(.charging) {
-  background-color: transparent;
-  color: #e6d8ba;
-  animation-name: blink2;
-  animation-duration: 0.5s;
-  animation-timing-function: steps(12);
-  animation-iteration-count: infinite;
-  animation-direction: alternate;
 }

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+# Prints the total CPU load as a bar graph of the last 10 samples and the last load in %, for a
+# waybar custom module with "return-type": "json". It runs until waybar stops it. The details per
+# core and per process are in btop, which a click on the module opens.
+
+interval=2
+samples=10
+bars=(▁ ▂ ▃ ▄ ▅ ▆ ▇ █)
+
+read_stat() {
+    local user nice system idle iowait irq softirq steal
+    read -r _ user nice system idle iowait irq softirq steal _ </proc/stat
+    total=$((user + nice + system + idle + iowait + irq + softirq + steal))
+    idle_total=$((idle + iowait))
+}
+
+# Start with an empty graph, so the module has its full width from the first sample.
+history=()
+for ((i = 0; i < samples; i++)); do
+    history+=("${bars[0]}")
+done
+
+read_stat
+prev_total=$total
+prev_idle=$idle_total
+
+while sleep "$interval"; do
+    read_stat
+    delta_total=$((total - prev_total))
+    delta_idle=$((idle_total - prev_idle))
+    prev_total=$total
+    prev_idle=$idle_total
+    ((delta_total > 0)) || continue
+
+    load=$((100 * (delta_total - delta_idle) / delta_total))
+    history=("${history[@]:1}" "${bars[load * (${#bars[@]} - 1) / 100]}")
+
+    graph=$(IFS=; echo "${history[*]}")
+    printf '{"text": "%s %2d%%", "tooltip": "CPU load: %d%%\\nGraph: the last %d s\\nClick: btop"}\n' \
+        "$graph" "$load" "$load" $((samples * interval))
+done
