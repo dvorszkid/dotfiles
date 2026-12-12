@@ -132,11 +132,12 @@ tooltip {
   transition: all 0.3s ease-in-out;
 }
 
+/* Light text on a dark button: dark text on a dim grey button has too little contrast. */
 #workspaces button.empty {
-  background-color: alpha(@foreground, 0.4);
-  border: 0.5px groove alpha(@foreground, 0.9);
+  background-color: alpha(@foreground, 0.15);
+  border: 0.5px groove alpha(@foreground, 0.5);
   color: @foreground;
-  opacity: 0.45;
+  opacity: 1;
   border-radius: 2px;
   transition: all 0.3s ease-in-out;
 }
