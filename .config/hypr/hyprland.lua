@@ -201,11 +201,12 @@ for i = 1, 10 do
 	hl.workspace_rule({ workspace = tostring(i + 10), monitor = monitor_right, persistent = true, default = (i == 1) })
 end
 
--- F12 opens this workspace. Hyprland starts the dropdown kitty when the workspace opens empty.
-hl.workspace_rule({
-	workspace = "special:dropdown",
-	on_created_empty = 'kitty --class=kitty-dropdown --config="$HOME/.config/kitty/kitty-dropdown.conf" zsh -c "tmuxs dropdown"',
-})
+-- F12 opens the special:dropdown workspace. Start the dropdown kitty when the workspace opens empty.
+hl.on("workspace.created", function(workspace)
+	if workspace.name == "special:dropdown" and workspace.is_empty then
+		hl.exec_cmd('kitty --class=kitty-dropdown --config="$HOME/.config/kitty/kitty-dropdown.conf" zsh -c "tmuxs dropdown"')
+	end
+end)
 
 --###################
 --## KEY BINDINGS ###
