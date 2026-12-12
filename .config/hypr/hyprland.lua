@@ -357,6 +357,19 @@ hl.window_rule({
 	move = { "monitor_w - 1003", "35" },
 })
 
+-- An app started from the dropdown terminal opens on the dropdown workspace. Move it to the regular
+-- workspace of its monitor and hide the dropdown, so the app is visible.
+hl.on("window.open", function(window)
+	local on_dropdown = window.workspace and window.workspace.name == "special:dropdown"
+	if not on_dropdown or window.class == "kitty-dropdown" then
+		return
+	end
+	local workspace = hl.get_active_workspace(window.monitor)
+	hl.dispatch(hl.dsp.window.move({ workspace = workspace.id, window = window }))
+	hl.dispatch(hl.dsp.workspace.toggle_special("dropdown"))
+	hl.dispatch(hl.dsp.focus({ window = window }))
+end)
+
 hl.config({
 	general = {
 		gaps_in = 3,
