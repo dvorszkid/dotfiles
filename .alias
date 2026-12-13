@@ -148,24 +148,38 @@ alias ran="run-and-notify"
 ##
 # Gentoo commands
 ##
-alias esync='sudo eix-sync -C --ask -C n'
 alias em='sudo emerge'
-alias eupdate='sudo emerge -uDU --keep-going --autounmask-keep-masks @world'
-alias eupdate_time='sudo emerge -uDUp world | genlop -p'
-alias edep='sudo emerge --depclean'
-alias eremove='sudo CONFIG_PROTECT="-*" sudo emerge -C'
+alias esync='sudo eix-sync -C --ask -C n'
+alias eupdate='sudo emerge -avuDU --keep-going --autounmask-keep-masks @world'
+# Each step runs even if you answer no to the one before.
+alias eclean-all='sudo emerge -a --depclean; sudo eclean-dist -d; sudo eclean-kernel -n 3'
+alias eremove='sudo CONFIG_PROTECT="-*" emerge -C'
 alias eetc='sudo dispatch-conf'
 
 
 ##
 # Debian commands
 ##
-# uber update command                                                                                                                                                                                                                
-alias aupdate='sudo sh -xc "apt-get update && apt-get upgrade && apt-get dist-upgrade && apt-get autoclean && apt-get autoremove && apt-get purge `deborphan`"' 
-# edep for packages (invoke multiple times)
-alias adep='apt-get purge `deborphan`'
-# edep for config files
-alias adepconfig='dpkg --purge `dpkg -l | egrep "^rc" | cut -d" " -f3`'
+# Update, then remove unused packages with their config files, and the downloaded packages.
+alias aupdate='sudo sh -xc "apt-get update && apt-get full-upgrade && apt-get autoremove --purge && apt-get autoclean"'
+# Purge the config files that removed packages left behind.
+alias aclean-config='sudo apt purge "~c"'
+
+
+##
+# Docker commands
+##
+# Update a compose stack: pull the images, rebuild the images built locally, recreate the changed
+# containers, delete the old images. Runs in the given directory, or in the current one.
+function docker-compose-update() {
+    (
+        cd "${1:-.}" &&
+        docker compose pull &&
+        docker compose build --pull &&
+        docker compose up -d &&
+        docker image prune -f
+    )
+}
 
 
 ##
