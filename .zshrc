@@ -177,7 +177,9 @@ add-zsh-hook preexec fix_display
 
 ##
 # DirEnv: auto load '.envrc' project files
+# (environment unset is for opening a new tab on tmux)
 ##
+[[ -n $TMUX ]] && unset DIRENV_DIR DIRENV_DIFF DIRENV_FILE DIRENV_WATCHES
 if command -v direnv &> /dev/null
 then
     eval "$(direnv hook zsh)"
