@@ -4,13 +4,16 @@
 # It's not necessary to copy all keys to your config.
 # If the key is missing in your config, "default-config.toml" will serve as a fallback
 
-# You can use it to add commands that run after login to macOS user session.
-# 'start-at-login' needs to be 'true' for 'after-login-command' to work
-# Available commands: https://nikitabobko.github.io/AeroSpace/commands
-after-login-command = []
+# Config version for compatibility and deprecations
+# See: https://nikitabobko.github.io/AeroSpace/guide#config-version
+config-version = 2
+
+# Workspaces that stay alive even when they are empty or invisible.
+# In 'config-version = 1' AeroSpace got this list from the keyboard bindings.
+# Keep it in sync with the 'workspace N' bindings below.
+persistent-workspaces = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
 # You can use it to add commands that run after AeroSpace startup.
-# 'after-startup-command' is run after 'after-login-command'
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = []
 
@@ -60,7 +63,7 @@ outer.right =      0
 [exec]                   # Again, you don't need to copy all config sections to your config.
 inherit-env-vars = true  # If you don't touch "exec" section,
 [exec.env-vars]          # it will fallback to "default-config.toml"
-PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
+PATH = '${HOME}/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}'
 
 # 'main' binding mode declaration
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
@@ -143,19 +146,17 @@ ctrl-shift-9 = 'move-node-to-workspace 9'
 # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
 alt-tab = 'workspace-back-and-forth'
 
-# See: https://nikitabobko.github.io/AeroSpace/commands#move-workspace-to-monitor
-ctrl-shift-tab = 'move-workspace-to-monitor --wrap-around next'
-
 # See: https://nikitabobko.github.io/AeroSpace/commands#mode
 ctrl-shift-s = 'mode service'
 
 # 'service' binding mode declaration.
 # See: https://nikitabobko.github.io/AeroSpace/guide#binding-modes
 [mode.service.binding]
+esc = 'mode main'
 r = ['reload-config', 'mode main']
 f = ['layout floating tiling', 'mode main'] # Toggle between floating and tiling layout
 l = ['flatten-workspace-tree', 'mode main'] # reset layout
-m = ['fullscreen', 'mode main'] # Toggle between floating and tiling layout
+m = ['fullscreen', 'mode main'] # Toggle fullscreen
 #s = ['layout sticky tiling', 'mode main'] # sticky is not yet supported https://github.com/nikitabobko/AeroSpace/issues/2
 backspace = ['close-all-windows-but-current', 'mode main']
 
@@ -176,7 +177,7 @@ alt-shift-l = ['join-with right', 'mode main']
 #9 = -> reserved for adhoc external dispalys
 
 [[on-window-detected]]
-if.window-title-regex-substring = '(Tresorit)'
+if.app-id = 'com.tresorit.mac'
 check-further-callbacks = false
 run = ['layout floating']
 
@@ -184,9 +185,9 @@ run = ['layout floating']
 if.window-title-regex-substring = '(Alacritty|Kitty)Centered'
 check-further-callbacks = false
 run = [
+  'layout floating',
   'resize height 300',
   'resize width 500',
-  'layout floating',
 ]
 
 [[on-window-detected]]
