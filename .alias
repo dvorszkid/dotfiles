@@ -29,7 +29,7 @@ fi
 # kitty kittens (image cat, ssh)
 if [ -x "$(command -v kitten)" ]; then
     alias icat="kitten icat"
-    alias ssh="kitten ssh"
+    [ "$TERM" = "xterm-kitty" ] && alias ssh="kitten ssh"
 fi
 
 # others..
@@ -44,7 +44,7 @@ then
     alias -g GI="| grep -i"
     alias -g GV="| grep -v"
     alias -g H="| head"
-    alias -g P="| $PAGER"
+    alias -g P='| ${PAGER:-less}'
     alias -g S="| sed"
     alias -g T="| tail"
 fi

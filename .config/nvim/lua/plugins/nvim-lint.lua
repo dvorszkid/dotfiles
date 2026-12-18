@@ -2,13 +2,10 @@ return {
   "mfussenegger/nvim-lint",
   opts = {
     linters = {
-      -- Previously used by LazyVim
-      markdownlint = {
-        args = { "--disable", "MD013", "--" },
-      },
-      -- Currently used by LazyVim
+      -- Use prepend_args, not args: args replaces the "-" (stdin) argument of
+      -- nvim-lint, and then markdownlint-cli2 lints nothing.
       ["markdownlint-cli2"] = {
-        args = { "--config", vim.fn.expand("~/.config/nvim/lua/plugins/.markdownlint-cli2.yaml"), "--" },
+        prepend_args = { "--config", vim.fn.stdpath("config") .. "/lua/plugins/.markdownlint-cli2.yaml" },
       },
     },
   },

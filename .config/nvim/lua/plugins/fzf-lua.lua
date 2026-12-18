@@ -25,6 +25,6 @@ return {
     { "<leader>ft", "<cmd>FzfLua treesitter<CR>", desc = "Fzf [T]ags in current buffer (treesitter)" },
     { "<leader>fk", "<cmd>FzfLua keymaps<CR>", desc = "Fzf [K]ey mappings" },
     { "<leader>fr", "<cmd>FzfLua resume<CR>", desc = "Fzf [R]esume last session" },
-    { "<leader>sw", '<cmd>FzfLua grep_cword<CR>"', desc = "Fzf [S]earch for current [w]ord" },
+    { "<leader>sw", '<cmd>FzfLua grep_cword<CR>', desc = "Fzf [S]earch for current [w]ord" },
   },
 }

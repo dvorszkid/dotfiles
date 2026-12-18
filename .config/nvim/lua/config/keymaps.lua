@@ -32,10 +32,6 @@ map(
 map("", "<c-e>", "<c-e><c-e><c-e>")
 map("", "<c-y>", "<c-y><c-y><c-y>")
 
--- Keep visual selection after indenting
-map("v", ">", ">gv")
-map("v", "<", "<gv")
-
 -- Visually select the text that was last edited/pasted
 map("n", "gV", "`[v`]", { noremap = false })
 
@@ -44,7 +40,7 @@ map("n", "gV", "`[v`]", { noremap = false })
 -- placed in the position for typing the replacement text. Also, this will ask
 -- for confirmation before it replaces any instance of the search text in the
 -- file.
-map("v", "<C-r>", '"hy:%s/<C-r>h//c<left><left>')
+map("x", "<C-r>", '"hy:%s/<C-r>h//c<left><left>')
 
 -- Better regex syntax
 -- nnoremap / /\v
@@ -63,8 +59,9 @@ map("c", "<c-k>", "<up>")
 -- situations and you'll be fine.
 map("n", ";", ":")
 map("n", ":", ";")
-map("v", ";", ":")
-map("v", ":", ";")
+-- "x" (Visual only), not "v": "v" also maps Select mode, where snippet placeholders need ";" and ":".
+map("x", ";", ":")
+map("x", ":", ";")
 
 -- C++ shortcuts
 map("n", "<leader>fe", ":botright copen 15<CR>/error:<CR>", { silent = true })

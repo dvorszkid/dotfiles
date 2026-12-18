@@ -469,13 +469,18 @@ hl.on("hyprland.start", function()
 	-- No hyprpm plugins are installed.
 	-- hl.exec_cmd("hyprpm reload -n")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
-	-- Restart waybar after a crash, e.g. when the monitors switch to the laptop.
-	hl.exec_cmd("sh -c 'until waybar; do sleep 1; done'")
+	-- Restart waybar after each exit (a crash, e.g. when the monitors switch to the laptop,
+	-- or a manual "pkill waybar"). The loop stops when Hyprland is gone (its socket is removed),
+	-- so after logout it does not run waybar again and again.
+	-- (exec_cmd already runs the command with /bin/sh -c.)
+	hl.exec_cmd([[while [ -S "$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket.sock" ]; do waybar; sleep 1; done]])
 	hl.exec_cmd("dunst")
 	hl.exec_cmd("swayosd-server")
 	hl.exec_cmd("udiskie")
 	hl.exec_cmd("flameshot")
 	hl.exec_cmd("tresorit --hidden")
-	hl.exec_cmd("wl-paste --type text --watch cliphist store")
-	hl.exec_cmd("wl-paste --type image --watch cliphist store")
+	-- Clipboard history in RAM ($XDG_RUNTIME_DIR), not in ~/.cache: it is gone after logout.
+	-- Keep -db-path the same as in ~/.config/rofi/modules/cliphist-img.
+	hl.exec_cmd('wl-paste --type text --watch cliphist -db-path "$XDG_RUNTIME_DIR/cliphist.db" -max-items 100 store')
+	hl.exec_cmd('wl-paste --type image --watch cliphist -db-path "$XDG_RUNTIME_DIR/cliphist.db" -max-items 100 store')
 end)

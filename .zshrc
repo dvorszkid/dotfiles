@@ -4,11 +4,16 @@ source "$HOME/.env"
 
 # zgenom plugin manager
 #   https://github.com/jandamm/zgenom
+# prezto's completion module runs compinit, so zgenom must not run it too
+ZGEN_AUTOLOAD_COMPINIT=0
 source "${HOME}/.local/share/zgenom/zgenom.zsh"
 
-# Check for plugin and zgenom updates every 7 days
+# Check for plugin updates every 7 days.
+# Not zgenom itself: it is a submodule on a detached HEAD, so its self-update
+# (git pull) fails and tries again in each new shell. Update it yourself with:
+#   git submodule update --remote .local/share/zgenom
 # This does not increase the startup time.
-zgenom autoupdate --no-background
+zgenom autoupdate --no-background --plugin 7
 
 # Autoreload if .zshrc has changed
 ZGEN_RESET_ON_CHANGE=("${${:-$HOME/.zshrc}:A}" "${${:-$HOME/.alias}:A}" "${${:-$HOME/.env}:A}")
@@ -49,7 +54,7 @@ if ! zgenom saved; then
 	zgenom prezto history-substring-search
 
 	# Other plugins
-	zgenom load gentoo/gentoo-zsh-completions src
+	[[ $OSTYPE == linux* ]] && zgenom load gentoo/gentoo-zsh-completions src
 	zgenom load t413/zsh-background-notify
 	zgenom load dvorszkid/zsh-prompt-cylon
 	zgenom load zsh-users/zsh-completions
@@ -198,27 +203,28 @@ fi
 ##
 function update_tmux_session
 {
-	tmux_session=$(tmux display-message -p '#S')
-	if [ "$(echo $tmux_session | cut -d ' ' -f 1)" != "git" ]; then
-		return
-	fi
+    # Runs on every prompt, so it starts few processes:
+    # tmux and git (one more git for a detached HEAD, and tmux only on a change).
+    emulate -L zsh
+    local session head repo name
 
-	discard=$(git rev-parse --abbrev-ref HEAD 2>&1)
-	if [ $? -ne 0 ]; then
-		 return
-	fi
+    session=$(tmux display-message -p '#S') || return
+    [[ ${session%% *} == git ]] || return
 
-	git_head=$(git-branch-current 2>&1)
-	if [ -z "$git_head" ]; then
-		git_head=$(git name-rev --tags --name-only $(git rev-parse HEAD) 2>&1)
-	fi
-	if [ -z "$git_head" ]; then
-		return
-	fi
+    # Exit status: 0 on a branch, 1 on a detached HEAD, 128 outside a git repo
+    head=$(git symbolic-ref --short -q HEAD 2>/dev/null)
+    case $? in
+        0) ;;
+        1) head=$(git name-rev --tags --name-only --no-undefined HEAD 2>/dev/null) || return ;;
+        *) return ;;
+    esac
+    [[ -n $head ]] || return
 
-    git_repo=$(pwd | awk -F '/git/' '{ print $2 }' | cut -d '/' -f 1)
-	git_head=$(echo $git_head | sed 's/\./-/g')
-    tmux rename-session -t "$tmux_session" "$(echo git - $git_repo \($git_head\))"
+    # The first directory below .../git/ is the repo name
+    [[ $PWD == */git/* ]] && repo=${${PWD#*/git/}%%/*}
+    # tmux does not allow '.' in session names
+    name="git - ${repo:+$repo }(${head//./-})"
+    [[ $name == "$session" ]] || tmux rename-session -t "$session" "$name"
 }
 
 if [ -z "$MC_SID" ] && [ -n "$TMUX" ]; then

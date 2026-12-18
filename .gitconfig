@@ -30,9 +30,7 @@
 	editor = nvim
 	filemode = true
 	autocrlf = input
-    pager = delta
-[branch]
-	autosetuprebase = always
+	pager = delta
 [fetch]
 	prune = true
 [push]
