@@ -31,7 +31,8 @@ source "${HOME}/.bash_prompt"
 
 ##
 # Shared resources
+# (.env first: the alias checks need the full PATH, with Homebrew on macOS)
 ##
-source "$HOME/.alias"
 source "$HOME/.env"
+source "$HOME/.alias"
 

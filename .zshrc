@@ -1,7 +1,6 @@
-# MacOS auto completion fix
-if command -v brew > /dev/null; then
-    fpath+=$(brew --prefix)/share/zsh/site-functions
-fi
+# Environment first: PATH (with Homebrew on macOS) and the Homebrew completion dir
+# in fpath must be ready before the plugins, the completions and the aliases load
+source "$HOME/.env"
 
 # zgenom plugin manager
 #   https://github.com/jandamm/zgenom
@@ -123,10 +122,9 @@ KEYTIMEOUT=1
 
 
 ##
-# Shared resources
+# Shared shell aliases
 ##
 source "$HOME/.alias"
-source "$HOME/.env"
 
 
 ##

@@ -47,7 +47,9 @@
 [submodule]
 	fetchJobs = 4
 [credential]
-	helper = store
+	; Only for HTTPS remotes: keep credentials in memory for 8 hours, never on disk
+	; (macOS also has the Keychain helper from the system gitconfig)
+	helper = cache --timeout=28800
 [interactive]
 	; diffFilter = "diff-highlight"
     diffFilter = delta --color-only

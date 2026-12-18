@@ -50,25 +50,37 @@ function prompt_exitcode() {
 }
 
 # Git status.
+# The branch name comes from the repo, and it can contain "$(...)" or backticks.
+# Bash expands PS1 each time it shows the prompt, so the name must not go into PS1.
+# PS1 gets only a reference to __prompt_git_ref: bash expands it once and does not run it.
+# Call this function directly, not in "$(...)": a subshell would lose __prompt_git_ref.
+# The result goes into __prompt_git_ps1.
 function prompt_git() {
   prompt_getcolors
-  local status output flags branch
-  status="$(git status 2>/dev/null)"
-  [[ $? != 0 ]] && return;
-  output="$(echo "$status" | awk '/# Initial commit/ {print "(init)"}')"
-  [[ "$output" ]] || output="$(echo "$status" | awk '/# On branch/ {print $4}')"
-  [[ "$output" ]] || output="$(git branch | perl -ne '/^\* \(detached from (.*)\)$/ ? print "($1)" : /^\* (.*)/ && print $1')"
-  flags="$(
-    echo "$status" | awk 'BEGIN {r=""} \
-      /^# Changes to be committed:$/        {r=r "+"}\
-      /^# Changes not staged for commit:$/  {r=r "!"}\
-      /^# Untracked files:$/                {r=r "?"}\
-      END {print r}'
-  )"
-  if [[ "$flags" ]]; then
-    output="$output$c1:$c4$flags"
+  local status line head="" oid="" flags="" staged="" unstaged="" untracked=""
+  __prompt_git_ps1=""
+  __prompt_git_ref=""
+  status="$(git status --porcelain=v2 --branch 2>/dev/null)" || return
+  while IFS= read -r line; do
+    case "$line" in
+      "# branch.head "*) head="${line#"# branch.head "}" ;;
+      "# branch.oid "*) oid="${line#"# branch.oid "}" ;;
+      "? "*) untracked="?" ;;
+      [12u]" "*)
+        [[ "${line:2:1}" != "." ]] && staged="+"
+        [[ "${line:3:1}" != "." ]] && unstaged="!"
+        ;;
+    esac
+  done <<< "$status"
+  if [[ "$head" == "(detached)" ]]; then
+    head="${oid:0:7}"
   fi
-  echo " $c1($c4$output$c1)$c9"
+  __prompt_git_ref="$head"
+  flags="$staged$unstaged$untracked"
+  if [[ "$flags" ]]; then
+    flags="$c1:$c4$flags"
+  fi
+  __prompt_git_ps1=" $c1($c4\${__prompt_git_ref}$flags$c1)$c9"
 }
 
 # hg status.
@@ -142,7 +154,8 @@ function prompt_command() {
   #PS1="$PS1$(prompt_svn)"
   
   # git: [branch:flags]
-  PS1="$PS1$(prompt_git)"
+  prompt_git
+  PS1="$PS1$__prompt_git_ps1"
   
   # hg:  [branch:flags]
   #PS1="$PS1$(prompt_hg)"

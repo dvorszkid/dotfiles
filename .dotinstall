@@ -2,6 +2,7 @@ README.md skip
 LICENSE.md skip
 .gitmodules skip
 .gitignore skip
+.claude skip
 .config recurse
 .local recurse
 .tmux recurse
