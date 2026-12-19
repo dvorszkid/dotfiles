@@ -1,25 +1,36 @@
 #!/usr/bin/env bash
 
-# The clipboard history is in RAM. Keep this path the same as in ~/.config/hypr/hyprland.lua.
-db="${XDG_RUNTIME_DIR:?}/cliphist.db"
+# A rofi script mode for the clipboard history. cliphist reads its database path from
+# ~/.config/cliphist/config. The keys Shift+Delete and Control+Shift+Delete are rofi's kb-custom-1
+# and kb-custom-2, set on the rofi command line in ~/.config/hypr/hyprland.lua.
+
 # Decoded images go into a private directory (mode 700), not into the shared /tmp.
 tmp_dir="${XDG_RUNTIME_DIR:?}/cliphist-img"
 rm -rf -- "$tmp_dir"
 
-if [[ -n "$1" ]]; then
-    cliphist -db-path "$db" decode <<<"$1" | wl-copy
-    exit
-fi
+# rofi sets ROFI_RETV: 1 for a selected entry, 10 and 11 for kb-custom-1 and kb-custom-2.
+case "${ROFI_RETV:-0}" in
+    1)
+        cliphist decode <<<"$1" | wl-copy
+        exit
+        ;;
+    10) cliphist delete <<<"$1" ;;
+    11) cliphist wipe ;;
+esac
 
 mkdir -m 700 -p -- "$tmp_dir"
+
+# rofi sends the kb-custom keys to a script only with use-hot-keys.
+printf '\0use-hot-keys\x1ftrue\n'
+printf '\0message\x1fShift+Del: delete entry    Ctrl+Shift+Del: delete all\n'
 
 read -r -d '' prog <<EOF
 /^[0-9]+\s<meta http-equiv=/ { next }
 match(\$0, /^([0-9]+)\s(\[\[\s)?binary.*(jpg|jpeg|png|bmp)/, grp) {
-    system("echo " grp[1] "\\\\\t | cliphist -db-path $db decode >$tmp_dir/"grp[1]"."grp[3])
+    system("echo " grp[1] "\\\\\t | cliphist decode >$tmp_dir/"grp[1]"."grp[3])
     print \$0"\0icon\x1f$tmp_dir/"grp[1]"."grp[3]
     next
 }
 1
 EOF
-cliphist -db-path "$db" list | gawk "$prog"
+cliphist list | gawk "$prog"

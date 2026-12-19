@@ -220,7 +220,11 @@ hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"))
 hl.bind("SUPER + R", hl.dsp.exec_cmd("rofi -show run"))
 hl.bind(
 	"SUPER + V",
-	hl.dsp.exec_cmd("rofi -modi clipboard:~/.config/rofi/modules/cliphist-img -show clipboard -show-icons")
+	-- Shift+Delete is rofi's kb-delete-entry by default: unbind it, so the script gets the key.
+	hl.dsp.exec_cmd(
+		"rofi -modi clipboard:~/.config/rofi/modules/cliphist-img -show clipboard -show-icons"
+			.. " -kb-delete-entry '' -kb-custom-1 Shift+Delete -kb-custom-2 Control+Shift+Delete"
+	)
 )
 -- }
 
@@ -479,8 +483,6 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("udiskie")
 	hl.exec_cmd("flameshot")
 	hl.exec_cmd("tresorit --hidden")
-	-- Clipboard history in RAM ($XDG_RUNTIME_DIR), not in ~/.cache: it is gone after logout.
-	-- Keep -db-path the same as in ~/.config/rofi/modules/cliphist-img.
-	hl.exec_cmd('wl-paste --type text --watch cliphist -db-path "$XDG_RUNTIME_DIR/cliphist.db" -max-items 100 store')
-	hl.exec_cmd('wl-paste --type image --watch cliphist -db-path "$XDG_RUNTIME_DIR/cliphist.db" -max-items 100 store')
+	hl.exec_cmd("wl-paste --type text --watch cliphist store")
+	hl.exec_cmd("wl-paste --type image --watch cliphist store")
 end)

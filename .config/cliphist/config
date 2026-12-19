@@ -1,0 +1,5 @@
+# The clipboard history is in RAM ($XDG_RUNTIME_DIR), not in ~/.cache: it is gone after logout.
+# cliphist reads this file for every command, so the store watchers in hyprland.lua and the rofi
+# script ~/.config/rofi/modules/cliphist-img need no flags.
+db-path $XDG_RUNTIME_DIR/cliphist.db
+max-items 100
