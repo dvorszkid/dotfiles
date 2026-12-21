@@ -5,6 +5,7 @@
 @define-color background_focus #303030;
 @define-color foreground #BBBBBB;
 @define-color accent #0099CC;
+@define-color urgent #C03030;
 @define-color volume #80CCE6;
 @define-color volume_muted #FF9F9F;
 @define-color volume_trough #383838;
@@ -147,6 +148,22 @@ tooltip {
   color: #FFFFFF;
   opacity: 1;
   border-radius: 2px;
+}
+
+/* A window on this workspace asked for attention, e.g. a link opened in the browser. */
+#workspaces button.urgent {
+  color: #FFFFFF;
+  background-color: @urgent;
+  border: 0.5px solid @urgent;
+  opacity: 1;
+  /* Pulse for 6 s, then stay red. An infinite animation makes GTK redraw the bar all the time. */
+  animation: urgent-pulse 0.6s ease-in-out 10 alternate;
+}
+
+@keyframes urgent-pulse {
+  to {
+    background-color: @background_focus;
+  }
 }
 
 #workspaces button:hover {
