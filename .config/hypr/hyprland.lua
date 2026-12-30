@@ -339,16 +339,34 @@ hl.window_rule({
 	float = true,
 })
 
+local dropdown = { x = 3, y = 35, height = 0.6 }
+
 hl.window_rule({
 	name = "kitty-dropdown",
 	match = {
 		class = "kitty-dropdown",
 	},
 	workspace = "special:dropdown silent",
-	move = { "3", "35" },
-	size = { "monitor_w - 6", "monitor_h * 0.6" },
+	move = { tostring(dropdown.x), tostring(dropdown.y) },
+	size = { "monitor_w - " .. 2 * dropdown.x, "monitor_h * " .. dropdown.height },
 	float = true,
 })
+
+-- Hyprland applies the rule above only when the window opens. While no monitor is connected, it
+-- moves the window to a 1920 px wide fallback output, and the window comes back at a wrong position.
+local function place_dropdown()
+	for _, window in ipairs(hl.get_windows({ class = "kitty-dropdown" })) do
+		local monitor = window.monitor
+		if monitor then
+			local width = monitor.width - 2 * dropdown.x
+			local height = monitor.height * dropdown.height
+			hl.dispatch(hl.dsp.window.resize({ x = width, y = height, window = window }))
+			hl.dispatch(hl.dsp.window.move({ x = monitor.x + dropdown.x, y = monitor.y + dropdown.y, window = window }))
+		end
+	end
+end
+hl.on("workspace.special_active", place_dropdown)
+hl.on("monitor.added", place_dropdown)
 
 -- A click on the CPU or memory module of waybar opens this btop window under the right end of
 -- the bar.
